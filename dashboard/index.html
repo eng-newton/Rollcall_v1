@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rollcall_v1 — Students &amp; Teachers Attendance</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #283548;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand small { color: var(--muted); font-weight: 500; }
+
+    .status-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .dot.bad { background: var(--bad); }
+
+    button {
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .container {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+
+    .form-stack { display: grid; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 13px; }
+    .tab.active { background: var(--accent-soft); color: #5eead4; border-color: var(--accent); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.in { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge.out { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .badge.bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      justify-content: flex-end;
+      z-index: 30;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(440px, 100vw);
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-box small { display: block; color: var(--muted); font-size: 11px; }
+    .stat-box strong { font-size: 15px; }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Rollcall_v1</span>
+      <small>Student &amp; Teacher RFID Gate</small>
+    </div>
+    <div class="status-group">
+      <span class="pill"><span id="netDot" class="dot"></span><span id="netLabel">Online</span></span>
+      <span class="pill">Outbox: <strong id="outboxCount">0</strong></span>
+      <button id="toggleNetBtn" class="secondary" type="button">Simulate Offline</button>
+      <button id="syncBtn" type="button">Sync Now</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-label">Students On Premises</div>
+        <div id="kpiStudentsIn" class="kpi-value">0</div>
+        <div id="kpiStudentsSub" class="kpi-sub">0 registered</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Teachers On Premises</div>
+        <div id="kpiTeachersIn" class="kpi-value">0</div>
+        <div id="kpiTeachersSub" class="kpi-sub">0 registered</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Departed Today</div>
+        <div id="kpiLeft" class="kpi-value">0</div>
+        <div class="kpi-sub">Checked OUT</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Blocked RFIDs</div>
+        <div id="kpiBlocked" class="kpi-value">0</div>
+        <div class="kpi-sub">Unregistered tags denied</div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h2>
+          <span>Student Arrival vs. Departure</span>
+          <small style="color:var(--muted);font-weight:400;">Hourly</small>
+        </h2>
+        <svg id="flowChart" viewBox="0 0 560 210" width="100%" height="210" role="img"></svg>
+      </div>
+
+      <div class="card">
+        <h2><span>RFID Gate Tap (Allowlist Only)</span></h2>
+        <form id="tapForm" class="form-stack">
+          <select id="tapDirection">
+            <option value="IN">Arrive (Check IN)</option>
+            <option value="OUT">Leave (Check OUT)</option>
+          </select>
+          <input id="tapTag" placeholder="Scan / Enter RFID Tag (e.g. RF-1001)" required />
+          <button type="submit">Verify &amp; Record Tap</button>
+        </form>
+        <p style="color:var(--muted);font-size:12px;margin:10px 0 0;">
+          Try <code>RF-1001</code>, <code>TCH-501</code>, or an unregistered tag like <code>RF-9999</code> to test blocking.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2><span>Register Student / Teacher</span></h2>
+        <form id="enrollForm" class="form-stack">
+          <div class="form-row">
+            <select id="enrollRole">
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+            <input id="enrollId" placeholder="Admission / Staff No." required />
+          </div>
+          <div class="form-row">
+            <input id="enrollName" placeholder="Full Name" required />
+            <input id="enrollTag" placeholder="RFID Tag UID" required />
+          </div>
+          <input id="enrollGroup" placeholder="Class / Department (e.g. Mechatronics L6)" required />
+          <button type="submit">Add to System</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="students" type="button">Students</button>
+        <button class="tab" data-tab="teachers" type="button">Teachers</button>
+        <button class="tab" data-tab="blocked" type="button">Blocked RFID Attempts</button>
+      </div>
+
+      <div class="controls">
+        <input id="lookupInput" placeholder="Enter Admission / Staff No., Name, or RFID Tag..." style="min-width:260px;" />
+        <button id="lookupBtn" class="secondary" type="button">Open Profile</button>
+        <select id="presenceFilter">
+          <option value="ALL">All</option>
+          <option value="IN">On Premises (IN)</option>
+          <option value="OUT">Left (OUT)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="drawerTitle" style="margin:0;">Member Attendance</h2>
+        <button id="closeDrawerBtn" class="secondary" type="button">Close</button>
+      </div>
+      <div id="drawerMeta" style="color:var(--muted);font-size:13px;"></div>
+      <div class="stat-grid">
+        <div class="stat-box"><small>Arrived</small><strong id="statArrived">—</strong></div>
+        <div class="stat-box"><small>Left</small><strong id="statLeft">—</strong></div>
+        <div class="stat-box"><small>Total Hours</small><strong id="statHours">0.0h</strong></div>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);">Attendance Log</div>
+      <div id="drawerLogs" style="display:grid;gap:8px;"></div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "rollcall_v1_state_v1";
+
+    const defaultState = {
+      online: true,
+      outbox: 0,
+      activeTab: "students",
+      hourly: [
+        { hr: "06", in: 14, out: 0 },
+        { hr: "07", in: 160, out: 2 },
+        { hr: "08", in: 195, out: 4 },
+        { hr: "10", in: 12, out: 8 },
+        { hr: "13", in: 20, out: 15 },
+        { hr: "16", in: 2, out: 185 },
+        { hr: "17", in: 0, out: 154 }
+      ],
+      members: [
+        {
+          id: "ADM-2026-014",
+          role: "student",
+          name: "Brian Otieno",
+          tag: "RF-1001",
+          group: "Mechatronics L6",
+          status: "OUT",
+          logs: [
+            { dir: "IN", time: "2026-12-27T07:25:00" },
+            { dir: "OUT", time: "2026-12-27T15:55:00" }
+          ]
+        },
+        {
+          id: "ADM-2026-019",
+          role: "student",
+          name: "Amina Hassan",
+          tag: "RF-1002",
+          group: "Mechatronics L6",
+          status: "IN",
+          logs: [
+            { dir: "IN", time: "2026-12-27T07:40:00" }
+          ]
+        },
+        {
+          id: "STF-051",
+          role: "teacher",
+          name: "Eng. Kariuki",
+          tag: "TCH-501",
+          group: "PLC & Automation",
+          status: "IN",
+          logs: [
+            { dir: "IN", time: "2026-12-27T07:05:00" }
+          ]
+        }
+      ],
+      blocked: [
+        { tag: "RF-8888", dir: "IN", time: "2026-12-27T07:18:00", reason: "Unregistered RFID" }
+      ]
+    };
+
+    let state = loadState();
+    const $ = (id) => document.getElementById(id);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function fmtTime(iso) {
+      return new Date(iso).toTimeString().slice(0, 5);
+    }
+
+    function computeSummary(member) {
+      const ins = member.logs.filter((l) => l.dir === "IN");
+      const outs = member.logs.filter((l) => l.dir === "OUT");
+      const arrived = ins.length ? fmtTime(ins[0].time) : "—";
+      const left = member.status === "OUT" && outs.length ? fmtTime(outs[outs.length - 1].time) : "On campus";
+
+      let totalMs = 0;
+      let openIn = null;
+      for (const entry of member.logs) {
+        const t = new Date(entry.time).getTime();
+        if (entry.dir === "IN") openIn = t;
+        if (entry.dir === "OUT" && openIn !== null) {
+          totalMs += Math.max(0, t - openIn);
+          openIn = null;
+        }
+      }
+      if (openIn !== null) {
+        totalMs += Math.max(0, Date.now() - openIn);
+      }
+      const hours = (totalMs / 3600000).toFixed(1) + "h";
+      return { arrived, left, hours };
+    }
+
+    function openDrawer(member) {
+      const { arrived, left, hours } = computeSummary(member);
+      $("drawerTitle").textContent = `${member.name} (${member.role.toUpperCase()})`;
+      $("drawerMeta").textContent = `ID: ${member.id} · RFID: ${member.tag} · ${member.group}`;
+      $("statArrived").textContent = arrived;
+      $("statLeft").textContent = left;
+      $("statHours").textContent = hours;
+      $("drawerLogs").innerHTML = member.logs.length
+        ? member.logs.slice().reverse().map((l) => `
+            <div class="log-item">
+              <span class="badge ${l.dir === "IN" ? "in" : "out"}">${l.dir}</span>
+              <span>${new Date(l.time).toLocaleString([], { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" })}</span>
+            </div>
+          `).join("")
+        : `<div style="color:var(--muted);font-size:13px;">No attendance scans yet.</div>`;
+      $("drawerBackdrop").classList.add("open");
+    }
+
+    function renderKPIs() {
+      const students = state.members.filter((m) => m.role === "student");
+      const teachers = state.members.filter((m) => m.role === "teacher");
+      const studentsIn = students.filter((m) => m.status === "IN").length;
+      const teachersIn = teachers.filter((m) => m.status === "IN").length;
+      const leftCount = state.members.filter((m) => m.status === "OUT").length;
+
+      $("kpiStudentsIn").textContent = studentsIn;
+      $("kpiStudentsSub").textContent = `${students.length} registered`;
+      $("kpiTeachersIn").textContent = teachersIn;
+      $("kpiTeachersSub").textContent = `${teachers.length} registered`;
+      $("kpiLeft").textContent = leftCount;
+      $("kpiBlocked").textContent = state.blocked.length;
+      $("outboxCount").textContent = state.outbox;
+    }
+
+    function renderChart() {
+      const svg = $("flowChart");
+      const maxVal = Math.max(10, ...state.hourly.flatMap((d) => [d.in, d.out]));
+      let out = `<line x1="36" y1="175" x2="540" y2="175" stroke="#334155" stroke-width="1.5" />`;
+      state.hourly.forEach((d, i) => {
+        const x = 52 + i * 74;
+        const hIn = Math.round((d.in / maxVal) * 135);
+        const hOut = Math.round((d.out / maxVal) * 135);
+        out += `<rect x="${x}" y="${175 - hIn}" width="22" height="${hIn}" rx="4" fill="#14b8a6" />`;
+        out += `<rect x="${x + 26}" y="${175 - hOut}" width="22" height="${hOut}" rx="4" fill="#f59e0b" />`;
+        out += `<text x="${x + 24}" y="195" fill="#94a3b8" font-size="11" text-anchor="middle">${d.hr}:00</text>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderTable() {
+      const q = $("lookupInput").value.trim().toLowerCase();
+      const filter = $("presenceFilter").value;
+      const head = $("tableHead");
+      const body = $("tableBody");
+
+      if (state.activeTab === "blocked") {
+        head.innerHTML = `<tr><th>RFID Tag</th><th>Direction</th><th>Time</th><th>Reason</th></tr>`;
+        const rows = state.blocked.filter((b) => !q || b.tag.toLowerCase().includes(q));
+        body.innerHTML = rows.map((b) => `
+          <tr>
+            <td><code>${b.tag}</code></td>
+            <td>${b.dir}</td>
+            <td>${fmtTime(b.time)}</td>
+            <td><span class="badge bad">${b.reason}</span></td>
+          </tr>
+        `).join("") || `<tr><td colspan="4">No blocked RFID attempts.</td></tr>`;
+        return;
+      }
+
+      const role = state.activeTab === "students" ? "student" : "teacher";
+      head.innerHTML = `<tr>
+        <th>${role === "student" ? "Admission No." : "Staff No."}</th>
+        <th>Name</th>
+        <th>RFID Tag</th>
+        <th>${role === "student" ? "Class" : "Department"}</th>
+        <th>Status</th>
+        <th>Arrived</th>
+        <th>Left</th>
+        <th>Total Hrs</th>
+      </tr>`;
+
+      const rows = state.members.filter((m) =>
+        m.role === role &&
+        (filter === "ALL" || m.status === filter) &&
+        (!q || m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q))
+      );
+
+      body.innerHTML = rows.map((m) => {
+        const s = computeSummary(m);
+        return `
+          <tr class="clickable" data-id="${m.id}">
+            <td><code>${m.id}</code></td>
+            <td>${m.name}</td>
+            <td><code>${m.tag}</code></td>
+            <td>${m.group}</td>
+            <td><span class="badge ${m.status === "IN" ? "in" : "out"}">${m.status}</span></td>
+            <td>${s.arrived}</td>
+            <td>${s.left}</td>
+            <td><strong>${s.hours}</strong></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8">No matching records.</td></tr>`;
+
+      body.querySelectorAll("tr.clickable").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const member = state.members.find((m) => m.id === tr.dataset.id);
+          if (member) openDrawer(member);
+        });
+      });
+    }
+
+    function sendOrQueue(endpoint, payload) {
+      if (!state.online) {
+        state.outbox += 1;
+        toast(`Offline: queued ${endpoint}`);
+      } else {
+        toast(`Synced ${endpoint}`);
+      }
+    }
+
+    function renderAll() {
+      saveState();
+      renderKPIs();
+      renderChart();
+      renderTable();
+    }
+
+    $("tapForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const tag = $("tapTag").value.trim().toUpperCase();
+      const dir = $("tapDirection").value;
+      const nowIso = new Date().toISOString();
+      const member = state.members.find((m) => m.tag.toUpperCase() === tag);
+
+      if (!member) {
+        state.blocked.unshift({ tag, dir, time: nowIso, reason: "Unregistered RFID" });
+        sendOrQueue("/api/v1/rollcall/blocked", { tag, dir, time: nowIso });
+        toast(`Blocked unknown RFID: ${tag}`);
+        renderAll();
+        return;
+      }
+
+      member.status = dir;
+      member.logs.push({ dir, time: nowIso });
+      if (member.role === "student") {
+        const bucket = state.hourly[Math.min(state.hourly.length - 1, Math.floor(new Date().getHours() / 4))];
+        if (dir === "IN") bucket.in += 1; else bucket.out += 1;
+      }
+      sendOrQueue("/api/v1/rollcall/scan", { id: member.id, tag, dir, time: nowIso });
+      toast(`${member.name} checked ${dir}`);
+      e.target.reset();
+      renderAll();
+    });
+
+    $("enrollForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = $("enrollRole").value;
+      const id = $("enrollId").value.trim().toUpperCase();
+      const name = $("enrollName").value.trim();
+      const tag = $("enrollTag").value.trim().toUpperCase();
+      const group = $("enrollGroup").value.trim();
+
+      if (state.members.some((m) => m.tag.toUpperCase() === tag || m.id.toUpperCase() === id)) {
+        return toast("Admission/Staff ID or RFID tag already exists");
+      }
+
+      state.members.push({ id, role, name, tag, group, status: "OUT", logs: [] });
+      sendOrQueue("/api/v1/rollcall/members", { id, role, name, tag, group });
+      toast(`Added ${role}: ${name}`);
+      state.activeTab = role === "student" ? "students" : "teachers";
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === state.activeTab));
+      e.target.reset();
+      renderAll();
+    });
+
+    $("lookupBtn").addEventListener("click", () => {
+      const q = $("lookupInput").value.trim().toLowerCase();
+      const match = state.members.find((m) =>
+        m.id.toLowerCase() === q || m.tag.toLowerCase() === q || m.name.toLowerCase().includes(q)
+      );
+      if (match) openDrawer(match);
+      else toast("No registered student or teacher matched that ID");
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.dataset.tab;
+        renderTable();
+      });
+    });
+
+    $("lookupInput").addEventListener("input", renderTable);
+    $("presenceFilter").addEventListener("change", renderTable);
+    $("closeDrawerBtn").addEventListener("click", () => $("drawerBackdrop").classList.remove("open"));
+    $("drawerBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("drawerBackdrop")) $("drawerBackdrop").classList.remove("open");
+    });
+
+    $("toggleNetBtn").addEventListener("click", () => {
+      state.online = !state.online;
+      $("netDot").className = `dot ${state.online ? "" : "bad"}`;
+      $("netLabel").textContent = state.online ? "Online" : "Offline";
+      $("toggleNetBtn").textContent = state.online ? "Simulate Offline" : "Simulate Online";
+      renderAll();
+    });
+
+    $("syncBtn").addEventListener("click", () => {
+      if (!state.online) return toast("Still offline");
+      const n = state.outbox;
+      state.outbox = 0;
+      renderAll();
+      toast(n ? `Synced ${n} queued record(s)` : "Already synced");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

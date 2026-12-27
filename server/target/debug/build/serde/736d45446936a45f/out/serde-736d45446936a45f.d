@@ -1,0 +1,14 @@
+D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/736d45446936a45f\out\serde-736d45446936a45f.d: C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\lib.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\integer128.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\mod.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\de.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\ser.rs D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/7231528373aa802b\out/private.rs
+
+D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/736d45446936a45f\out\libserde-736d45446936a45f.rlib: C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\lib.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\integer128.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\mod.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\de.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\ser.rs D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/7231528373aa802b\out/private.rs
+
+D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/736d45446936a45f\out\libserde-736d45446936a45f.rmeta: C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\lib.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\integer128.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\mod.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\de.rs C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\ser.rs D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/7231528373aa802b\out/private.rs
+
+C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\lib.rs:
+C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\integer128.rs:
+C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\mod.rs:
+C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\de.rs:
+C:\Users\23new\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\private\ser.rs:
+D:\Mechatronics\Projects\Rollcall_v1\server\target\debug\build\serde/7231528373aa802b\out/private.rs:
+
+# env-dep:OUT_DIR=D:\\Mechatronics\\Projects\\Rollcall_v1\\server\\target\\debug\\build\\serde/7231528373aa802b\\out
